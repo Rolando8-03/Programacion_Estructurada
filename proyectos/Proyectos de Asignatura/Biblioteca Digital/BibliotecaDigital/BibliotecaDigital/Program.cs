@@ -177,6 +177,7 @@ namespace BibliotecaDigital
             "Ernesto Silva"
         };
 
+            var prestamos = new RegistroPrestamos(Environment.GetEnvironmentVariable("BIBLIOTECA_DATOS") ?? "prestamos.xml");
             int opcion = 0;
             do
             {
@@ -187,9 +188,13 @@ namespace BibliotecaDigital
                 Console.WriteLine("4. Búsqueda dentro de descripción");
                 Console.WriteLine("5. Mostrar lista de libros");
                 Console.WriteLine("6. Salir");
+                Console.WriteLine("7. Prestar un libro");
+                Console.WriteLine("8. Registrar una devolución");
+                Console.WriteLine("9. Ver préstamos activos");
                 Console.Write("Seleccione una opción: ");
 
                 string entrada = Console.ReadLine();
+                if (entrada == null) return;
                 Console.WriteLine();
 
                 if (!int.TryParse(entrada, out opcion))
@@ -218,12 +223,47 @@ namespace BibliotecaDigital
                     case 6:
                         Console.WriteLine("Saliendo del sistema...");
                         break;
+                    case 7:
+                    case 8:
+                    case 9:
+                        GestionarPrestamos(libros, prestamos, opcion);
+                        break;
                     default:
                         Console.WriteLine("Opción no reconocida.");
                         break;
                 }
 
             } while (opcion != 6);
+        }
+
+        static void GestionarPrestamos(List<Libro> libros, RegistroPrestamos prestamos, int opcion)
+        {
+            try
+            {
+                if (opcion == 9)
+                {
+                    var activos = prestamos.Activos();
+                    if (activos.Length == 0) Console.WriteLine("No hay préstamos activos.");
+                    foreach (var titulo in activos) Console.WriteLine(titulo);
+                    return;
+                }
+
+                MostrarLibros(libros);
+                Console.Write("Posición del libro: ");
+                if (!int.TryParse(Console.ReadLine(), out int indice) || indice < 0 || indice >= libros.Count)
+                {
+                    Console.WriteLine("Posición inválida.");
+                    return;
+                }
+                Libro libro = libros[indice];
+                if (opcion == 7) prestamos.Prestar(libro);
+                else prestamos.Devolver(libro);
+                Console.WriteLine(opcion == 7 ? "Préstamo registrado." : "Devolución registrada.");
+            }
+            catch (Exception error) when (error is InvalidOperationException || error is System.IO.IOException || error is System.Xml.XmlException)
+            {
+                Console.WriteLine(error.Message);
+            }
         }
 
         static void MostrarLibros(List<Libro> libros)
