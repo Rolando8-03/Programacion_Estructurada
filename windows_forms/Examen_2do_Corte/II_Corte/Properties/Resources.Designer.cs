@@ -60,14 +60,5 @@ namespace II_Corte.Properties {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap WhatsApp_Image_2025_10_27_at_10_23_44_aeb5bd1d {
-            get {
-                object obj = ResourceManager.GetObject("WhatsApp_Image_2025_10_27_at_10_23_44_aeb5bd1d", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
     }
 }
